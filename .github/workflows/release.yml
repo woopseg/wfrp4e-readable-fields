@@ -1,0 +1,97 @@
+name: Build and Release WFRP4e Readable Fields
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "module.json"
+      - "scripts/**"
+      - "styles/**"
+      - "README.md"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfrp4e-readable-fields-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source and prepare manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f module.json
+          test -s scripts/main.js
+          test -s styles/readable-fields.css
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = "module.json";
+          const manifest = JSON.parse(fs.readFileSync(path, "utf8"));
+          if (manifest.id !== "wfrp4e-readable-fields") throw new Error("Unexpected module ID");
+          if (!manifest.version) throw new Error("module.json has no version");
+          manifest.url = "https://github.com/woopseg/wfrp4e-readable-fields";
+          manifest.manifest = "https://github.com/woopseg/wfrp4e-readable-fields/releases/latest/download/module.json";
+          manifest.download = `https://github.com/woopseg/wfrp4e-readable-fields/releases/download/v${manifest.version}/module.zip`;
+          manifest.bugs = "https://github.com/woopseg/wfrp4e-readable-fields/issues";
+          manifest.compatibility = { minimum: "13", verified: "14" };
+          fs.writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
+          NODE
+
+          VERSION="$(node -p "require('./module.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          node --check scripts/main.js
+          node -e "JSON.parse(require('node:fs').readFileSync('module.json','utf8'))"
+
+      - name: Create Foundry package ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .build/package .build/release
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='.build/' --exclude='dist/' --exclude='.gitignore' ./ .build/package/
+          (cd .build/package && zip -X -qr "$GITHUB_WORKSPACE/.build/release/module.zip" *)
+          unzip -tq .build/release/module.zip
+          cp module.json .build/release/module.json
+
+      - name: Commit prepared manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add module.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Prepare Foundry manifest for release"
+            git push origin HEAD:main
+          fi
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          git tag -f "$TAG" HEAD
+          git push --force origin "refs/tags/$TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" .build/release/module.zip .build/release/module.json --clobber
+            gh release edit "$TAG" --title "WFRP4e Readable Text Fields ${TAG}" --notes-file README.md --latest
+          else
+            gh release create "$TAG" .build/release/module.zip .build/release/module.json \
+              --title "WFRP4e Readable Text Fields ${TAG}" \
+              --notes-file README.md \
+              --target HEAD \
+              --latest
+          fi
