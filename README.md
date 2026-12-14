@@ -15,3 +15,5 @@
 https://github.com/woopseg/wfrp4e-readable-fields/releases/download/v1.2.0/module.json
 
 После установки включить модуль. Клиентская настройка «Включить светлые поля ввода» включена по умолчанию.
+
+В версии 1.2.0 класс поля поиска сохраняется при смене placeholder Spotlight после получения фокуса.
