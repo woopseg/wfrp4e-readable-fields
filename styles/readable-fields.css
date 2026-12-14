@@ -1,0 +1,77 @@
+/*
+ * WFRP4e Readable Text Fields v1.2.0
+ * Foundry VTT v13–v14.
+ */
+html.wfrp4e-readable-fields {
+  --wfrp-readable-bg: #e8e0d1;
+  --wfrp-readable-bg-focus: #f1eadc;
+  --wfrp-readable-text: #211d19;
+  --wfrp-readable-placeholder: #62594f;
+  --wfrp-readable-border: #8c7961;
+}
+
+/* Journal rich-text editing surfaces */
+html.wfrp4e-readable-fields
+:is(
+  .journal-entry-page .editor-content,
+  .journal-entry-page .ProseMirror,
+  .journal-entry-page [contenteditable="true"],
+  .journal-entry .editor-content,
+  .journal-entry .ProseMirror,
+  .journal-entry [contenteditable="true"],
+  .journal-sheet .editor-content,
+  .journal-sheet .ProseMirror,
+  .journal-sheet [contenteditable="true"]
+) {
+  background: var(--wfrp-readable-bg) !important;
+  color: var(--wfrp-readable-text) !important;
+  caret-color: var(--wfrp-readable-text) !important;
+}
+
+html.wfrp4e-readable-fields
+:is(.journal-entry-page, .journal-entry, .journal-sheet)
+:is(input[type="text"], input[type="search"], textarea) {
+  background: var(--wfrp-readable-bg) !important;
+  background-color: var(--wfrp-readable-bg) !important;
+  color: var(--wfrp-readable-text) !important;
+  -webkit-text-fill-color: var(--wfrp-readable-text) !important;
+  border-color: var(--wfrp-readable-border) !important;
+  caret-color: var(--wfrp-readable-text) !important;
+}
+
+/* The JS marks the Spotlight field by its initial placeholder.
+   The marker remains when Spotlight changes the placeholder on focus. */
+html.wfrp4e-readable-fields input.wfrp4e-spotlight-search-input,
+html.wfrp4e-readable-fields input.wfrp4e-spotlight-search-input:focus,
+html.wfrp4e-readable-fields input.wfrp4e-spotlight-search-input:active {
+  background: var(--wfrp-readable-bg) !important;
+  background-color: var(--wfrp-readable-bg) !important;
+  background-image: none !important;
+  color: var(--wfrp-readable-text) !important;
+  -webkit-text-fill-color: var(--wfrp-readable-text) !important;
+  border-color: var(--wfrp-readable-border) !important;
+  caret-color: var(--wfrp-readable-text) !important;
+  color-scheme: light;
+}
+
+html.wfrp4e-readable-fields input.wfrp4e-spotlight-search-input::placeholder {
+  color: var(--wfrp-readable-placeholder) !important;
+  -webkit-text-fill-color: var(--wfrp-readable-placeholder) !important;
+  opacity: 1 !important;
+}
+
+html.wfrp4e-readable-fields
+:is(.journal-entry-page, .journal-entry, .journal-sheet)
+:is(input, textarea)::placeholder {
+  color: var(--wfrp-readable-placeholder) !important;
+  opacity: 1 !important;
+}
+
+html.wfrp4e-readable-fields
+:is(.journal-entry-page, .journal-entry, .journal-sheet)
+:is(input[type="text"], input[type="search"], textarea, .ProseMirror, [contenteditable="true"]):focus {
+  background: var(--wfrp-readable-bg-focus) !important;
+  background-color: var(--wfrp-readable-bg-focus) !important;
+  color: var(--wfrp-readable-text) !important;
+  -webkit-text-fill-color: var(--wfrp-readable-text) !important;
+}
