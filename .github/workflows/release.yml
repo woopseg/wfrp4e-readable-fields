@@ -92,6 +92,5 @@ jobs:
             gh release create "$TAG" .build/release/module.zip .build/release/module.json \
               --title "WFRP4e Readable Text Fields ${TAG}" \
               --notes-file README.md \
-              --target HEAD \
               --latest
           fi
